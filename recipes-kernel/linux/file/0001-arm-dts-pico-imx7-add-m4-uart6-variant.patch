@@ -1,0 +1,40 @@
+From 3502c0753164f9d8a567521a97c22c1ace3035a2 Mon Sep 17 00:00:00 2001
+From: Copilot <copilot@github.com>
+Date: Wed, 23 Dec 2026 20:23:11 +0000
+Subject: [PATCH] arm: dts: imx7d-pico-pi: add M4 UART6 variant
+
+Build the existing Pico-Pi M4 device tree, which reserves resources for the
+Cortex-M4 and disables Linux UART6 for the Zephyr console. Name the TCM node
+as expected by the i.MX7 power-management code.
+
+Upstream-Status: Inappropriate [board-specific device-tree build configuration]
+---
+ arch/arm/boot/dts/nxp/imx/Makefile                 | 1 +
+ arch/arm/boot/dts/nxp/imx/imx7d-pico-pi-qca-m4.dts | 2 +-
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/arch/arm/boot/dts/nxp/imx/Makefile b/arch/arm/boot/dts/nxp/imx/Makefile
+index f6b487d89457..6aa673aa29b3 100644
+--- a/arch/arm/boot/dts/nxp/imx/Makefile
++++ b/arch/arm/boot/dts/nxp/imx/Makefile
+@@ -510,6 +510,7 @@ dtb-$(CONFIG_SOC_IMX7D) += \
+ 	imx7d-nitrogen7.dtb \
+ 	imx7d-pico-hobbit-qca.dtb \
+ 	imx7d-pico-pi-qca.dtb \
++	imx7d-pico-pi-qca-m4.dtb \
+ 	imx7d-remarkable2.dtb \
+ 	imx7d-sbc-imx7.dtb \
+ 	imx7d-sdb.dtb \
+diff --git a/arch/arm/boot/dts/nxp/imx/imx7d-pico-pi-qca-m4.dts b/arch/arm/boot/dts/nxp/imx/imx7d-pico-pi-qca-m4.dts
+index 4506b3b491d7..b215a03e413a 100644
+--- a/arch/arm/boot/dts/nxp/imx/imx7d-pico-pi-qca-m4.dts
++++ b/arch/arm/boot/dts/nxp/imx/imx7d-pico-pi-qca-m4.dts
+@@ -18,7 +18,7 @@ memory {
+ 		linux,usable-memory = <0x80000000 0x1ff00000>;
+ 	};
+ 
+-	m4_tcm: tcml@007f8000 {
++	m4_tcm: tcml@7f8000 {
+ 		compatible = "fsl, m4_tcml";
+ 		reg = <0x007f8000 0x8000>;
+ 	};
