@@ -1,0 +1,64 @@
+From: Henry Xin <yuepeng.xin@gmail.com>
+Subject: [PATCH] arm: dts: imx7d-pico-pi-qca-m4: hand I2C2 to the M4
+
+Give I2C2 to the Cortex-M4 so that it can read an SHT40 sensor on
+JP8_27/JP8_28. Export a 4 KB shared memory block in TCMU through sysfs and
+keep the I2C2 and UART6 clocks enabled for the M4.
+
+Upstream-Status: Inappropriate [board-specific M4 configuration]
+---
+--- a/arch/arm/boot/dts/nxp/imx/imx7d-pico-pi-qca-m4.dts
++++ b/arch/arm/boot/dts/nxp/imx/imx7d-pico-pi-qca-m4.dts
+@@ -61,3 +61,52 @@
+ &wdog3{
+ 	status = "disabled";
+ };
++
++/* I2C2 (JP8_27/JP8_28) is owned by the Cortex-M4 for the SHT40 sensor. */
++&i2c2 {
++	status = "disabled";
++};
++
++&soc {
++	/*
++	 * Shared memory between the M4 and Linux in the last 4 KB of TCMU.
++	 * The M4 sees this block at 0x20007000. Linux exports it as
++	 * /sys/devices/platform/soc/807000.sram/807000.sram.
++	 *
++	 * The mmio-sram driver keeps its clock enabled, which stops Linux
++	 * from gating the I2C2 clock that the M4 depends on.
++	 */
++	sram@807000 {
++		compatible = "mmio-sram";
++		reg = <0x807000 0x1000>;
++		#address-cells = <1>;
++		#size-cells = <1>;
++		ranges = <0 0x807000 0x1000>;
++		no-memory-wc;
++		clocks = <&clks IMX7D_I2C2_ROOT_CLK>;
++
++		sht40@0 {
++			reg = <0x0 0x1000>;
++			label = "sht40-shm";
++			export;
++		};
++	};
++
++	/*
++	 * Second holder for the M4 console clock on UART6. The mmio-sram
++	 * driver holds one clock per node. This range is not used.
++	 */
++	sram@806000 {
++		compatible = "mmio-sram";
++		reg = <0x806000 0x1000>;
++		#address-cells = <1>;
++		#size-cells = <1>;
++		ranges = <0 0x806000 0x1000>;
++		no-memory-wc;
++		clocks = <&clks IMX7D_UART6_ROOT_CLK>;
++
++		reserved@0 {
++			reg = <0x0 0x1000>;
++		};
++	};
++};
